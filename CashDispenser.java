@@ -17,6 +17,23 @@ public class CashDispenser {
         hkd1000Count = HKD1000_INITIAL_COUNT; // set count of HKD 1000 Banknotes attribute to default
     } // end CashDispenser constructor
 
+    public boolean isBanknoteAvailable(String type) {
+        boolean isAvailable = false;
+        switch (type) {
+            case "HKD1000":
+                isAvailable = hkd1000Count > 0;
+                break;
+            case "HKD500":
+                isAvailable = hkd500Count > 0;
+                break;
+            case "HKD100":
+                isAvailable = hkd100Count > 0;
+            default:
+                break;
+        }
+        return isAvailable;
+    }
+
     public void dispenseCash(int amount) {
         int amountToBeDispensed = amount;
 

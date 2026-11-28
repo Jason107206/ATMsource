@@ -1,7 +1,92 @@
 // Screen.java
 // Represents the screen of the ATM
 
-public class Screen {
+import java.awt.event.KeyEvent;
+import java.awt.event.KeyListener;
+
+import javax.swing.JComponent;
+import javax.swing.JFrame;
+import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
+
+public class Screen extends JFrame {
+   private KeyListener keyListener; // reference to the KeyListener
+
+   public Screen() {
+      this.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+      this.setResizable(false);
+      this.setSize(960, 720);
+      this.setTitle("ATM");
+      this.setVisible(true);
+   }
+
+   public JFrame getScreen() {
+      return this;
+   }
+
+   public void setPanel(JPanel panel) {
+      this.setContentPane(panel);
+      this.revalidate();
+      this.repaint();
+      panel.setFocusable(true);
+      panel.requestFocusInWindow();
+   }
+
+   public void setPanel(
+         JPanel panel,
+         JComponent focusTarget) {
+      setPanel(panel);
+      SwingUtilities.invokeLater(() -> {
+         focusTarget.requestFocusInWindow();
+      });
+   }
+
+   /***
+    * Adds a key listener to the screen.
+    * 
+    * @param key     The key to listen for.
+    * @param keyMode The mode of the key event.
+    * @param action  The action to perform when the key is pressed.
+    */
+   public void addKeyListener(
+         String key,
+         String keyMode,
+         Runnable action) {
+
+      if (keyListener != null) {
+         return; // KeyListener already added, do not add again
+      }
+
+      keyListener = new KeyListener() {
+         @Override
+         public void keyTyped(java.awt.event.KeyEvent e) {
+            if (keyMode == "keyTyped" && e.getKeyChar() == key.charAt(0)) {
+               action.run();
+            }
+         }
+
+         @Override
+         public void keyPressed(java.awt.event.KeyEvent e) {
+            if (keyMode == "keyPressed" && e.getKeyCode() == KeyEvent.getExtendedKeyCodeForChar(key.charAt(0))) {
+               action.run();
+            }
+         }
+
+         @Override
+         public void keyReleased(java.awt.event.KeyEvent e) {
+            if (keyMode == "keyReleased" && e.getKeyCode() == KeyEvent.getExtendedKeyCodeForChar(key.charAt(0))) {
+               action.run();
+            }
+         }
+      };
+
+      this.addKeyListener(keyListener);
+   }
+
+   public void removeKeyListener() {
+      this.removeKeyListener(keyListener);
+   }
+
    // displays a message without a carriage return
    public void displayMessage(String message) {
       System.out.print(message);
