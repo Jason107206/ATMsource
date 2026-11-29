@@ -64,7 +64,7 @@ public class PasswordInputPanel extends JPanel {
         panel_passwordInput.setLayout(new BorderLayout());
 
         label_title.setText("Please enter your PIN:");
-        label_main.setText(".....");
+        label_main.setText("For your security, please cover the keypad when you are typing your PIN.");
         label_main.setIcon(new ImageIcon("img/image.png"));
         label_inputEmpty.setText("PIN could not be empty.");
 

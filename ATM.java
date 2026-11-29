@@ -15,7 +15,6 @@ import gui.GoodbyePanel;
 import gui.MenuPanel;
 import gui.PasswordInputPanel;
 import gui.WelcomePanel;
-import gui.WithdrawPanel;
 
 public class ATM {
    private boolean cardInserted;
@@ -29,16 +28,12 @@ public class ATM {
    private WelcomePanel welcomePanel;
    private GoodbyePanel goodbyePanel;
    private ErrorPanel errorPanel;
-   // private AccountInputPanel accountInputPanel;
    private PasswordInputPanel passwordInputPanel;
    private MenuPanel menuPanel;
    private BalancePanel balancePanel;
-   private WithdrawPanel withdrawPanel;
 
    private KeyListener welcomeKeyListener;
-   // private KeyListener accountInputKeyListener;
    private KeyListener passwordInputKeyListener;
-   private KeyListener menuKeyListener;
    private KeyListener balancKeyListener;
 
    // constants corresponding to main menu options
@@ -71,8 +66,12 @@ public class ATM {
 
          @Override
          public void keyPressed(KeyEvent e) {
-            if (e.getKeyCode() == KeyEvent.VK_ENTER) { // Check for Enter key
-               authenticateUser(); // authenticate user
+            if (e.getKeyCode() == KeyEvent.VK_Q) { // Check for Enter key
+               authenticateUser("12345"); // authenticate user
+            }
+
+            if (e.getKeyCode() == KeyEvent.VK_W) { // Check for Enter key
+               authenticateUser("98765"); // authenticate user
             }
          }
 
@@ -125,7 +124,7 @@ public class ATM {
    }
 
    // attempts to authenticate user against database
-   private void authenticateUser() {
+   private void authenticateUser(String accountNo) {
 
       passwordInputPanel = new PasswordInputPanel();
       passwordInputKeyListener = new KeyListener() {
@@ -150,7 +149,7 @@ public class ATM {
                   return;
                }
 
-               String accountNumber = "12345";
+               String accountNumber = accountNo;
                String pin = passwordInputPanel.getPasswordInput().getText();
 
                userAuthenticated = bankDatabase.authenticateUser(Integer.parseInt(accountNumber),
@@ -193,6 +192,10 @@ public class ATM {
                   terminate(null);
                   break;
 
+               case KeyEvent.VK_F1:
+                  startWithdrawal();
+                  break;
+
                case KeyEvent.VK_F3:
                   screen.setPanel(menuPanel);
                   break;
@@ -214,41 +217,27 @@ public class ATM {
       balancePanel.addKeyListener(balancKeyListener);
 
       menuPanel = new MenuPanel();
-      menuKeyListener = new KeyListener() {
-         @Override
-         public void keyTyped(KeyEvent e) {
-            // No action needed on key typed
-         }
-
-         @Override
-         public void keyPressed(KeyEvent e) {
-
-            switch (e.getKeyCode()) {
-               case KeyEvent.VK_F1:
-                  BalanceInquiry currentInquiry = (BalanceInquiry) createTransaction(1);
-                  currentInquiry.execute(); // execute transaction
-
-                  balancePanel.setBalance(currentInquiry.getAvailableBalance(), currentInquiry.getTotalBalance());
-                  screen.setPanel(balancePanel);
-                  break;
-
-               case KeyEvent.VK_F4:
-                  terminate(null);
-                  break;
-
-               default:
-                  break;
-            }
-         }
-
-         @Override
-         public void keyReleased(KeyEvent e) {
-            // No action needed on key release
-         }
-      };
-      menuPanel.addKeyListener(menuKeyListener);
+      menuPanel.setOnBalance(() -> {
+         BalanceInquiry currentBalance = (BalanceInquiry) createTransaction(BALANCE_INQUIRY);
+         currentBalance.execute();
+         balancePanel.setBalance(currentBalance.getAvailableBalance(), currentBalance.getTotalBalance());
+         screen.setPanel(balancePanel);
+      });
+      menuPanel.setOnWithdraw(this::startWithdrawal);
+      menuPanel.setOnTransfer(this::startTransfer);
+      menuPanel.setOnExit(() -> terminate(null));
       screen.setPanel(menuPanel);
    } // end method performTransactions
+
+   private void startWithdrawal() {
+      Withdrawal withdrawal = (Withdrawal) createTransaction(WITHDRAWAL);
+      withdrawal.execute(() -> screen.setPanel(menuPanel), () -> terminate(null));
+   }
+
+   private void startTransfer() {
+      Transfer transfer = (Transfer) createTransaction(TRANSFER);
+      transfer.execute(() -> screen.setPanel(menuPanel), () -> terminate(null));
+   }
 
    // return object of specified Transaction subclass
    private Transaction createTransaction(int type) {
